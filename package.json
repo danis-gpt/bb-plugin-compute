@@ -1,0 +1,44 @@
+{
+  "name": "bb-plugin-compute",
+  "version": "0.1.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin"
+  ],
+  "engines": {
+    "bb": "0.52.0",
+    "bbPluginSdk": ">=0.6.255",
+    "node": ">=22.19.0"
+  },
+  "bb": {
+    "name": "BB Compute",
+    "description": "Run approved jobs on an enrolled machine and deliver verified results to your VPS project.",
+    "branding": {
+      "icon": "Cpu"
+    },
+    "server": "./src/server.ts",
+    "host": "./src/host.ts",
+    "app": "./src/app.tsx"
+  },
+  "bbMarketplace": {},
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prettier": "3.6.2",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "private": true,
+  "scripts": {
+    "build": "bb plugin build .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "test:bb": "bash scripts/test-bb.sh"
+  }
+}
