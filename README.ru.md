@@ -1,6 +1,6 @@
-# BB Compute 0.1.1
+# BB Compute 0.1.2
 
-[English](README.md) · [Выпуски](https://github.com/danis-gpt/bb-plugin-compute/releases) · [Лицензия MIT](LICENSE)
+[Безопасность и проверка подписи](https://github.com/danis-gpt/bb-plugin-compute/blob/v0.1.2/SECURITY.md) · [English](README.md) · [Выпуски](https://github.com/danis-gpt/bb-plugin-compute/releases) · [Лицензия MIT](LICENSE)
 
 Плагин запускает разрешённые задачи на подключённой машине и возвращает проверенный файл в проект Linux на VPS. Пользователь остаётся в текущем треде Codex. Проверенная комбинация — персональный сервер BB 0.52.0, его штатная служба на Windows 11 и Blender 5.3.1. Установки Codex на Windows не требуется.
 
@@ -11,7 +11,7 @@
 Выполните от имени пользователя BB на сервере с CLI, подключённым к нужному экземпляру.
 
 ```bash
-bb plugin install git:https://github.com/danis-gpt/bb-plugin-compute.git@v0.1.1
+bb plugin install git:https://github.com/danis-gpt/bb-plugin-compute.git@v0.1.2
 bb compute hosts
 bb project list
 ```
@@ -62,13 +62,13 @@ bb compute list
 ## Установка из ZIP и подробная настройка
 
 1. Используйте отдельный доверенный экземпляр BB для одного владельца. Проверьте, что сервер и служба выполнения соединены, и сохраните резервную копию состояния BB. Оставьте существующий защищённый маршрут машины. Плагину не нужны новые публичные порты. Код использует экспериментальный SDK BB, поэтому версия сервера закреплена.
-2. От имени пользователя, под которым работает BB, распакуйте проверенный ZIP из [выпуска](https://github.com/danis-gpt/bb-plugin-compute/releases/tag/v0.1.1) в постоянную папку внутри той же системы или контейнера. Требуются Node.js от 22.19, npm и CLI сервера BB 0.52.0. При автообновлении задайте полный путь к подходящему CLI. В примерах подставьте фактический порт BB.
+2. От имени пользователя, под которым работает BB, распакуйте проверенный ZIP из [выпуска](https://github.com/danis-gpt/bb-plugin-compute/releases/tag/v0.1.2) в постоянную папку внутри той же системы или контейнера. Требуются Node.js от 22.19, npm и CLI сервера BB 0.52.0. При автообновлении задайте полный путь к подходящему CLI. В примерах подставьте фактический порт BB.
 3. Установите зависимости по файлу блокировки, включая зависимости сборки. Даже при наличии `dist` BB пересобирает локальный плагин.
 
 ```bash
-sha256sum -c bb-compute-0.1.1.zip.sha256
-unzip bb-compute-0.1.1.zip
-cd bb-compute-0.1.1
+sha256sum -c bb-compute-0.1.2.zip.sha256
+unzip bb-compute-0.1.2.zip
+cd bb-compute-0.1.2
 export BB_SERVER_URL=http://127.0.0.1:38886
 export BB_BIN="$(command -v bb)"
 "$BB_BIN" --version
