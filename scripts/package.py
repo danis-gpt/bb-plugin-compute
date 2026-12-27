@@ -16,7 +16,8 @@ for command in (["npm", "run", "typecheck"], ["npm", "test"], [bb, "plugin", "bu
     subprocess.run(command, check=True)
 
 files = """
-.gitignore package.json package-lock.json tsconfig.json README.md VERIFICATION.md
+.gitignore package.json package-lock.json tsconfig.json README.md README.ru.md VERIFICATION.md
+LICENSE THIRD_PARTY_NOTICES.txt PLUGIN_OVERVIEW.md screenshots/thread.png
 scripts/test-bb.sh scripts/package.py
 test/compute.test.ts test/integration.mjs
 src/contract.ts src/protocol.ts src/files.ts src/queue.ts src/server.ts

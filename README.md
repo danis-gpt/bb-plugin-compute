@@ -1,77 +1,85 @@
-# BB Compute 0.1.0
+# BB Compute
 
-Плагин запускает разрешённые задачи на подключённой машине и возвращает проверенный файл в проект Linux на VPS. Пользователь остаётся в текущем треде Codex. Проверенная комбинация — персональный сервер BB 0.52.0, его штатная служба на Windows 11 и Blender 5.3.1. Установки Codex на Windows не требуется.
+[Русская инструкция](README.ru.md) · [Releases](https://github.com/danis-gpt/bb-plugin-compute/releases) · [Verification](VERIFICATION.md)
 
-## Как пользоваться
+Run a Blender render or a numeric calculation on a connected machine while you work in a BB thread on a Linux server. BB Compute queues the job, checks the returned file and saves it in your project. You can close the tab while it runs. The worker needs the BB machine service. Codex stays on the server.
 
-Откройте тред Codex в разрешённой папке проекта на VPS. После активации обновите страницу BB. Если текущая сессия ещё не видит инструменты, откройте новый тред в этом же проекте.
+![A test thread in BB with the completed job and its JSON result open side by side](screenshots/thread.png)
 
-> Через BB Compute запусти на ноутбуке blender.orbit с красной планетой, пятью спутниками и длительностью три секунды. Используй новый ключ задачи. Сразу верни номер и продолжай работу. Не запускай второй рендер.
+## Install on the BB server
 
-Вверху треда появится карточка **Вычисления**. Она показывает стадию, прогресс и прошедшее время. Можно запросить отмену, открыть историю, перейти к файлу в BB или скопировать путь. Карточка обновляется автоматически. Закрытие вкладки и завершение ответа Codex оставляют фоновую задачу в очереди. Плагин не инициирует новый платный запрос к модели после доставки.
+Use **BB 0.52.0** on Linux with a connected BB machine. The plugin uses experimental APIs and pins the server version. It was tested with Windows 11 and Blender 5.3.1 for rendering. The statistics demo also works on a Linux worker. The plugin interface and error messages are in Russian.
 
-| Профиль | Допустимый ввод | Файл в проекте |
-|---|---|---|
-| `blender.orbit` | Цвет `blue`, `red`, `green` или `purple`, от 0 до 6 спутников, 1–10 целых секунд | `renders/<id>/orbit.mp4`, 640×360, H.264, 20 кадров/с |
-| `data.summary` | Массив из 1–16384 чисел по модулю до 10¹², JSON до 128 КиБ. Без файла берётся тестовый ряд [1,2,3,4,5] | `compute-results/<id>/summary.json`, количество, минимум, максимум, сумма, среднее и дисперсия с делением на N |
-
-Для второго профиля сохраните вход в `compute-input/numbers.json` в корне проекта, например `[15, 20, 22, 43]`. Попросите Codex выполнить `data.summary` для этого файла. Плагин передаст только проверенные числа. На сервере результат сверяется независимым пересчётом. Этот профиль проверяет передачу и вычисления на другом компьютере. Для небольших наборов удалённая обработка не даёт выигрыша по времени.
-
-Blender выполняет поставляемый с плагином сценарий планеты на двух потоках CPU. Он использует локальный кодировщик и не скачивает модели. Произвольные сцены, нейросетевая генерация, GPU, команды оболочки и автоматический перенос репозитория в эту версию не входят.
-
-## Команды для терминала BB
-
-Выполняйте из разрешённого контекста на VPS. Чем точнее указана папка и проект, тем уже область доступа.
+Use a trusted single-owner BB instance. Plugins have the privileges of the BB service on each machine. Review the code and back up BB state before installing. Run the command as the BB server user with the CLI pointed at that instance.
 
 ```bash
+bb plugin install git:https://github.com/danis-gpt/bb-plugin-compute.git@v0.1.1
 bb compute hosts
+bb project list
+```
+
+When the [BB Community catalog](https://getbb.app/marketplace) lists **BB Compute**, you can also install it in Extensions. Check the source is `danis-gpt/bb-plugin-compute` before confirming. Choose one installation method.
+
+## Run a first job
+
+1. In BB Compute settings, find **Папки VPS и машины BB**. Add one line per workspace. Use the absolute directory of the thread environment on the primary host, the connected worker ID and the BB project ID. Replace all three example values.
+
+   ```text
+   /srv/projects/demo | host_WINDOWS | proj_DEMO
+   ```
+
+2. Save and refresh BB. Open a thread in the mapped directory. If the agent does not see the new tools yet, open a new thread in that project.
+3. Ask the agent to run the sample.
+
+   > Use BB Compute to probe the connected machine and run data.summary with the built-in sample and a fresh key. Return the job ID right away.
+
+4. Open **Вычисления** in the thread and select `summary.json`. The sample has five numbers, a sum of 15 and a mean of 3. The job is complete when the card says **Готово**.
+
+Empty settings deny job starts. Use exact, existing directories without a trailing slash or symlinks. Give each worktree its own rule. A rule with a project ID requires the matching BB context. For a separate CLI sandbox only, you can omit the final field and run from that exact directory. Do not use this shortcut on a project you want restricted by ID.
+
+## Available profiles
+
+| Profile | Input | Result in the project |
+| --- | --- | --- |
+| `data.summary` | Optional `compute-input/numbers.json` with 1–16,384 numbers, up to 128 KiB, absolute values up to 10¹². Defaults to `[1,2,3,4,5]`. | `compute-results/<id>/summary.json` with count, min, max, sum, mean and population variance |
+| `blender.orbit` | A built-in scene with one planet, 0–6 moons, 1–10 whole seconds, and a color of blue, red, green or purple | `renders/<id>/orbit.mp4` at 640 × 360, 20 fps, H.264 |
+
+For Blender on Windows, install it at `%ProgramFiles%\Blender Foundation\Blender 5.3\blender.exe`. The fixed scene uses two CPU threads. Custom scenes, GPU jobs, AI models and arbitrary shell commands are outside this release.
+
+## CLI
+
+Run from the same BB context and workspace throughout. Start with one of the two examples.
+
+```bash
 bb compute probe
-bb compute start blender.orbit --color red --moons 5 --seconds 3 --key red-01
-bb compute start data.summary --input compute-input/numbers.json --key series-01
+bb compute start data.summary --key sample-01
+bb compute start blender.orbit --seconds 3 --color purple --moons 2 --key planet-01
 bb compute list
 ```
 
-Команды `bb compute status JOB_ID` и `bb compute cancel JOB_ID` принимают полученный идентификатор. В списке видны последние 40 заданий текущего контекста. Задачи отдельной оболочки без треда и задачи разных тредов разделены. Для управления вернитесь в контекст запуска.
+Use `bb compute status JOB_ID` or `bb compute cancel JOB_ID` with the returned ID. Jobs started outside a thread have separate history. The agent tools are `compute_probe`, `compute_start`, `compute_status` and `compute_cancel`. Reuse the same request key and parameters only for retries. Use a new key to process changed input.
 
-Ключ `--key` задаёт один запрос в пределах треда, проекта и папки. Повтор с тем же ключом и теми же параметрами покажет существующее задание, даже если входной файл уже изменился. Для нового запуска нужен новый ключ. Без `--key` CLI генерирует новый ключ при каждом вызове. Инструмент агента `compute_start` всегда требует ключ. Ещё доступны `compute_probe`, `compute_status` и `compute_cancel`.
+## Data and recovery
 
-## Установка для администратора
+- Only the selected profile's parameters or validated numbers go to the worker. A repository checkout and a new inbound port are unnecessary. The server stores a persistent queue and job history. The worker keeps a local job record. Successful transfer releases its working files.
+- A machine runs one job at a time. Up to 20 unfinished jobs can queue per instance. The host availability timeout is 30 minutes and the render timeout is 15 minutes.
+- Results up to 64 MiB return in 256 KiB blocks with SHA-256 verification. Existing files are never overwritten. Interrupted transfers can resume. Interrupted renders cannot resume partway through a scene.
+- **Требуется сверка** means the outcome is uncertain. Check the worker and the same job ID before starting another job. A cancellation request is only final once confirmed. Finish or cancel active jobs before disconnecting a worker or disabling the plugin with `bb plugin disable compute`.
+- Treat access to BB itself as trusted. These rules only govern this plugin. Other plugins and terminal access have their own permissions.
 
-1. Используйте отдельный доверенный экземпляр BB для одного владельца. Проверьте, что сервер и служба выполнения соединены, и сохраните резервную копию состояния BB. Оставьте существующий защищённый маршрут машины. Плагину не нужны новые публичные порты. Код использует экспериментальный SDK BB, поэтому версия сервера закреплена.
-2. От имени пользователя, под которым работает BB, распакуйте проверенный ZIP в постоянную папку внутри той же системы или контейнера. Требуются Node.js от 22.19, npm и CLI сервера BB 0.52.0. При автообновлении задайте полный путь к подходящему CLI. В примерах подставьте фактический порт BB.
-3. Установите зависимости по файлу блокировки, включая зависимости сборки. Даже при наличии `dist` BB пересобирает локальный плагин.
+## Development
+
+Use Node.js 22.19+ in the 22.x line and the BB 0.52.0 CLI. The Linux integration test needs bubblewrap, a compatible system Node.js under `/usr/bin`, and two free loopback ports. It runs a temporary BB instance with a synthetic thread and no model turn.
 
 ```bash
-sha256sum -c bb-compute-0.1.0.zip.sha256
-unzip bb-compute-0.1.0.zip
-cd bb-compute-0.1.0
-export BB_SERVER_URL=http://127.0.0.1:38886
-export BB_BIN="$(command -v bb)"
-"$BB_BIN" --version
-npm ci --ignore-scripts --include=dev --no-audit --no-fund
+npm ci --ignore-scripts --include=dev
 npm run typecheck
 npm test
-"$BB_BIN" plugin build .
-"$BB_BIN" plugin install "$PWD" --yes
-"$BB_BIN" compute hosts
+npm run build
+npm run test:bb
+python3 scripts/package.py
 ```
 
-4. В настройках BB Compute заполните **Папки VPS и машины BB**. Укажите по одной строке на каталог. Формат `абсолютная папка | ID машины | ID проекта`. В первом поле указывайте точный корень текущего окружения треда без конечного слеша. Вторая колонка берётся из `bb compute hosts`. Третья колонка берётся из `bb project list`. Для отдельной тестовой папки без проекта можно опустить третье поле. Назначайте только одно правило на папку. Пустое значение запрещает запуски. Пример с условными ID приведён ниже.
+Set `BB_TEST_GIT_REF=v0.1.1` for a test that downloads the public release through BB. Without it the suite uses local source. For the ZIP fallback, see the [Russian installation guide](README.ru.md). Report issues with versions and redacted steps to reproduce. Leave tokens, personal paths and machine IDs out of reports.
 
-```text
-/srv/work/video | host_WINDOWS | proj_VIDEO
-/srv/work/sandbox | host_WINDOWS
-```
-
-То же значение можно установить командой `"$BB_BIN" plugin config compute set routes '/srv/work/sandbox | host_WINDOWS'`. Эта команда заменит весь список. Если задан ID проекта, CLI тоже требуется контекст именно этого проекта. Папки вложенных окружений и worktree разрешаются отдельно. При первом запуске используйте `compute probe`, затем `data.summary` и короткий тест `blender.orbit`. В Windows ожидается Blender по пути `%ProgramFiles%\Blender Foundation\Blender 5.3\blender.exe`. Статистика работает и без Blender.
-
-5. Храните установленный каталог на месте. Отключение выполняется через `"$BB_BIN" plugin disable compute`. Сначала дождитесь завершения активных задач или отмените их и проверьте подтверждение от машины. Сохраните файлы проекта и резервную копию состояния. Не удаляйте плагин ради временной паузы. При возврате предыдущих совместимых файлов выполните `"$BB_BIN" plugin reload compute`. Direct Connect управляется независимо.
-
-## Ограничения и восстановление
-
-- Одна выполняющаяся задача на машину. До 20 незавершённых задач на экземпляр. Ожидание доступности до 30 минут, время работы Blender до 15 минут. Результат до 64 МиБ возвращается блоками по 256 КиБ с проверкой SHA-256. После успешного сохранения на VPS служба освобождает рабочие файлы. Остатки после ошибок очищаются при последующих запусках по истечении суток. Журналы заданий сохраняются.
-- После обрыва соединения плагин запрашивает состояние того же ID и продолжает передачу. Стадия «Требуется сверка» означает, что запуск или остановка ещё не подтверждены. Не отправляйте повтор с новым ключом. Если процесс исчез без записи результата, проверьте состояние на машине. После сбоя службы может понадобиться ручная сверка. Возобновление середины прерванного рендера не предусмотрено.
-- Отмена подтверждается ответом машины. Отзыв доступа или сетевой разрыв сам по себе не доказывает, что процесс остановлен. Сначала отмените работу, затем отключайте машину. При отсутствии прав или места результат не публикуется. Плагин не перезаписывает существующий файл.
-- Модуль Windows работает с правами пользователя службы. Фиксированные профили ограничивают операции этого плагина. Права на штатный терминал, другие плагины и файлы BB действуют отдельно. Разделение контекстов внутри плагина предполагает одного доверенного владельца сервера. Не предоставляйте такой сервер недоверенным пользователям.
-
-[Проверки и сборка](VERIFICATION.md)
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

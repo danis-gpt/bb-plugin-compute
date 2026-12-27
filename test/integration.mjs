@@ -62,8 +62,19 @@ async function main() {
     if (!host) await delay(400);
   }
   assert.ok(host);
-  check("install plugin");
-  await cli("plugin", "install", "/lab/plugin", "--yes", "--json");
+  const ref = process.env.BB_TEST_GIT_REF;
+  if (ref) assert.match(ref, /^(?:v\d+\.\d+\.\d+|[a-f0-9]{40})$/);
+  const source = ref
+    ? `git:https://github.com/danis-gpt/bb-plugin-compute.git@${ref}`
+    : "/lab/plugin";
+  check("install plugin from " + source);
+  await cli("plugin", "install", source, "--yes", "--json");
+  if (ref) {
+    const details = JSON.stringify(await json("plugin", "source", "compute"));
+    assert.ok(details.includes("danis-gpt/bb-plugin-compute"));
+    assert.ok(details.includes(ref));
+    console.log("Source revisions", [...new Set(details.match(/[a-f0-9]{40}\b/g))]);
+  }
   check("deny by default");
   await assert.rejects(() => compute("start", "data.summary"));
   check("configure one workspace");

@@ -1,9 +1,14 @@
 {
   "name": "bb-plugin-compute",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "keywords": [
-    "bb-plugin"
+    "bb-plugin",
+    "remote-compute",
+    "blender",
+    "rendering",
+    "data-processing",
+    "background-jobs"
   ],
   "engines": {
     "bb": "0.52.0",
@@ -12,7 +17,7 @@
   },
   "bb": {
     "name": "BB Compute",
-    "description": "Run approved jobs on an enrolled machine and deliver verified results to your VPS project.",
+    "description": "Render a Blender clip or summarize JSON on another BB machine, then open the result in your current thread.",
     "branding": {
       "icon": "Cpu"
     },
@@ -20,12 +25,21 @@
     "host": "./src/host.ts",
     "app": "./src/app.tsx"
   },
-  "bbMarketplace": {},
+  "bbMarketplace": {
+    "category": "cloud-and-remote",
+    "secondaryCategories": [
+      "tasks-and-workflows",
+      "command-line"
+    ],
+    "screenshots": [
+      "./screenshots/thread.png"
+    ]
+  },
   "dependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.255",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
@@ -40,5 +54,16 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "test:bb": "bash scripts/test-bb.sh"
+  },
+  "description": "Run jobs on a connected BB machine and return verified files to your Linux workspace.",
+  "author": "danis-gpt",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danis-gpt/bb-plugin-compute.git"
+  },
+  "homepage": "https://github.com/danis-gpt/bb-plugin-compute#readme",
+  "bugs": {
+    "url": "https://github.com/danis-gpt/bb-plugin-compute/issues"
   }
 }

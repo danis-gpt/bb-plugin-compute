@@ -22,5 +22,5 @@ bwrap --die-with-parent --unshare-pid --unshare-ipc --ro-bind /usr /usr \
   --ro-bind "$prefix/node_modules" /opt/bb/node_modules \
   --bind "$runtime/run" /lab --ro-bind "$PWD/node_modules" /lab/plugin/node_modules --chdir /lab \
   /usr/bin/env -i PATH=/opt/bb/node_modules/.bin:/usr/bin:/bin \
-  HOME=/lab/home BB_TELEMETRY=false SHELL=/bin/bash LANG=C.UTF-8 BB_TEST_BROWSER="${BB_TEST_BROWSER:-0}" npm_config_fund=false npm_config_audit=false npm_config_fetch_retries=1 \
+  HOME=/lab/home BB_TEST_GIT_REF="${BB_TEST_GIT_REF:-}" BB_TELEMETRY=false SHELL=/bin/bash LANG=C.UTF-8 BB_TEST_BROWSER="${BB_TEST_BROWSER:-0}" npm_config_fund=false npm_config_audit=false npm_config_fetch_retries=1 \
   node /lab/integration.mjs
