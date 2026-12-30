@@ -25,7 +25,8 @@ async function main() {
     await once(probe, "listening");
     await new Promise((resolve) => probe.close(resolve));
   }
-  assert.equal(await cli("--version"), "0.52.0");
+  const version = await cli("--version");
+  assert.ok(["0.52.0", "0.52.1"].includes(version), "Unsupported BB test version");
   const app = spawn(
     "bb-app",
     [
@@ -69,6 +70,8 @@ async function main() {
     : "/lab/plugin";
   check("install plugin from " + source);
   await cli("plugin", "install", source, "--yes", "--json");
+  const installed = (await json("plugin", "list")).plugins.find((p) => p.id === "compute");
+  assert.equal(installed?.status, "running", installed?.statusDetail);
   if (ref) {
     const details = JSON.stringify(await json("plugin", "source", "compute"));
     assert.ok(details.includes("danis-gpt/bb-plugin-compute"));
@@ -186,7 +189,7 @@ async function main() {
   delete env.BB_PROJECT_ID;
   await cli("plugin", "disable", "compute");
   assert.ok((await fetch(local + "/health")).ok);
-  console.log("PASS BB 0.52.0");
+  console.log("PASS BB", version);
 }
 main().then(
   () => process.exit(0),
