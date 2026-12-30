@@ -9,7 +9,12 @@ if test -n "${BB_TEST_PREFIX:-}"; then
   prefix=$(realpath "$BB_TEST_PREFIX")
 else
   prefix="$runtime/npm"
-  npm install --prefix "$prefix" --no-fund --no-audit --ignore-scripts bb-app@0.52.0
+  version=${BB_TEST_VERSION:-0.52.0}
+  case "$version" in
+    0.52.0|0.52.1) ;;
+    *) echo "Unsupported BB test version" >&2; exit 2 ;;
+  esac
+  npm install --prefix "$prefix" --no-fund --no-audit --ignore-scripts "bb-app@$version"
 fi
 test -x "$prefix/node_modules/.bin/bb"
 mkdir -p "$runtime/run/plugin" "$runtime/run/project/compute-input"

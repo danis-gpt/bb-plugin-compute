@@ -1,6 +1,6 @@
 # BB Compute
 
-[Security and signature verification](https://github.com/danis-gpt/bb-plugin-compute/blob/v0.1.2/SECURITY.md) · [Русская инструкция](README.ru.md) · [Releases](https://github.com/danis-gpt/bb-plugin-compute/releases) · [Verification](VERIFICATION.md)
+[Security and signature verification](https://github.com/danis-gpt/bb-plugin-compute/blob/v0.1.3/SECURITY.md) · [Русская инструкция](README.ru.md) · [Releases](https://github.com/danis-gpt/bb-plugin-compute/releases) · [Verification](VERIFICATION.md)
 
 Run a Blender render or a numeric calculation on a connected machine while you work in a BB thread on a Linux server. BB Compute queues the job, checks the returned file and saves it in your project. You can close the tab while it runs. The worker needs the BB machine service. Codex stays on the server.
 
@@ -8,12 +8,12 @@ Run a Blender render or a numeric calculation on a connected machine while you w
 
 ## Install on the BB server
 
-Use **BB 0.52.0** on Linux with a connected BB machine. The plugin uses experimental APIs and pins the server version. It was tested with Windows 11 and Blender 5.3.1 for rendering. The statistics demo also works on a Linux worker. The plugin interface and error messages are in Russian.
+Use **BB 0.52.0 or 0.52.1** on Linux with a connected BB machine. The plugin uses experimental APIs and accepts only these two server versions. The Windows 11 rendering test used BB 0.52.0 and Blender 5.3.1. The statistics demo also works on a Linux worker. The plugin interface and error messages are in Russian.
 
 Use a trusted single-owner BB instance. Plugins have the privileges of the BB service on each machine. Review the code and back up BB state before installing. Run the command as the BB server user with the CLI pointed at that instance.
 
 ```bash
-bb plugin install git:https://github.com/danis-gpt/bb-plugin-compute.git@v0.1.2
+bb plugin install git:https://github.com/danis-gpt/bb-plugin-compute.git@v0.1.3
 bb compute hosts
 bb project list
 ```
@@ -77,9 +77,10 @@ npm run typecheck
 npm test
 npm run build
 npm run test:bb
+BB_TEST_VERSION=0.52.1 npm run test:bb
 python3 scripts/package.py
 ```
 
-Set `BB_TEST_GIT_REF=v0.1.2` for a test that downloads the public release through BB. Without it the suite uses local source. For the ZIP fallback, see the [Russian installation guide](README.ru.md). Report issues with versions and redacted steps to reproduce. Leave tokens, personal paths and machine IDs out of reports.
+Set `BB_TEST_GIT_REF=v0.1.3` for a test that downloads the public release through BB. Without it the suite uses local source. For the ZIP fallback, see the [Russian installation guide](README.ru.md). Report issues with versions and redacted steps to reproduce. Leave tokens, personal paths and machine IDs out of reports.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

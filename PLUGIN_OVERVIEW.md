@@ -9,7 +9,7 @@ Stay in a Linux project thread while an enrolled computer does the work. Start a
 
 ## First run
 
-Use BB 0.52.0 with a Linux server and an already connected machine. For rendering, the tested worker is Windows 11 with Blender 5.3.1 installed at its default location. The plugin UI and error messages are in Russian.
+Use BB 0.52.0 or 0.52.1 with a Linux server and an already connected machine. For rendering, the tested worker is Windows 11 with Blender 5.3.1 installed at its default location. The plugin UI and error messages are in Russian.
 
 1. Run `bb compute hosts` and `bb project list` on the server.
 2. In BB Compute settings, add one line under “Папки VPS и машины BB” with the exact project directory, host ID and project ID separated by vertical bars. Replace the example values.
