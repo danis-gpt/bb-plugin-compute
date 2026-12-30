@@ -25,7 +25,7 @@ For a read-only check of all published versions, fetch all tags in a trusted che
 
 CI checks the Git history and built ZIP for credentials. It also checks the archive file list and public release digests. The scheduled run repeats these checks daily. CodeQL and Dependabot operate separately on GitHub.
 
-The host application is installed independently from the plugin. CI compares advisories in supported public BB packages with a dated review of the upstream dependencies on 2026-12-27. Known upstream advisories remain visible as warnings. New or reclassified advisories and any critical finding fail the check. A passing check does not certify the BB runtime. Review the BB distribution and its bundled npm before deployment. Keep the host and service account isolated, restrict plugin installation to trusted sources and keep backups private.
+The host application is installed independently from the plugin. CI compares advisories in supported public BB packages with a dated review of the upstream dependencies on 2026-12-30. Both BB 0.52.0 and 0.52.1 bundle npm 11.21.2 with tar 7.5.22. The review added 11 tar advisories (7 moderate and 4 low) to the previous 29 upstream findings. These issues remain open in the reviewed BB distributions. Known upstream advisories remain visible as warnings. New or reclassified advisories and any critical finding fail the check. A passing check does not certify the BB runtime. Review the BB distribution and its bundled npm before deployment. Keep the host and service account isolated, restrict plugin installation to trusted sources and keep backups private.
 
 ## Выпуски и сообщения о безопасности
 
